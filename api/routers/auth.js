@@ -9,7 +9,7 @@ const ALLOWED_REGISTER_ROLES = ["customer", "seller"];
 const RESET_MINUTES = 10;
 
 const getRole = (user) => (user.email === process.env.ADMIN_EMAIL ? "admin" : user.role);
-const publicUser = (u) => ({ id: u._id, fullname: u.fullname, email: u.email, role: getRole(u) });
+const publicUser = (u) => ({ id: u._id, fullname: u.fullname, email: u.email, phone: u.phone, role: getRole(u) });
 const fail = (res, status, message) => res.status(status).json({ message });
 const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
 
@@ -70,5 +70,15 @@ router.post("/reset-password", async (req, res) => {
 });
 
 router.get("/me", requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
+
+router.put("/me", requireAuth, async (req, res) => {
+  const fullname = (req.body.fullname || "").trim();
+  const phone = (req.body.phone || "").trim();
+  if (fullname.length < 2 || fullname.length > 60) return fail(res, 400, "Họ và tên phải từ 2 đến 60 ký tự.");
+  if (!/^[0-9]{9,11}$/.test(phone)) return fail(res, 400, "Số điện thoại cần có từ 9 đến 11 chữ số.");
+
+  const user = await User.findByIdAndUpdate(req.user._id, { fullname, phone }, { new: true });
+  res.json({ user: publicUser(user) });
+});
 
 module.exports = router;

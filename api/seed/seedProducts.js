@@ -1,6 +1,3 @@
-// Chạy: npm run seed   (trong thư mục api/)
-// Thêm 13 sản phẩm mẫu vào MongoDB. Chỉ thêm sản phẩm CHƯA có (so theo tên) nên chạy lại nhiều lần vẫn an toàn,
-// không ghi đè sản phẩm Admin đã sửa.
 require("dotenv").config();
 const mongoose = require("mongoose");
 const Product = require("../models/product");

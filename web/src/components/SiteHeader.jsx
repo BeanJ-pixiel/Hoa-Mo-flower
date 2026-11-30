@@ -1,11 +1,29 @@
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { formatPrice, onImageError } from "../utils/format";
 
 // Header dùng chung cho các trang: menu, giỏ hàng (số lượng), tài khoản.
 export default function SiteHeader() {
   const { user, logout } = useAuth();
-  const { totalCount } = useCart();
+  const { items, totalCount, totalPrice } = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
+  const cartRef = useRef(null);
+  const showCart = !user || user.role === "customer"; // seller và admin không có giỏ hàng
+
+  // Bấm ra ngoài hoặc nhấn Esc thì đóng cửa sổ giỏ hàng
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onClick = (e) => !cartRef.current?.contains(e.target) && setCartOpen(false);
+    const onKey = (e) => e.key === "Escape" && setCartOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [cartOpen]);
 
   return (
     <header className="site-header">
@@ -28,15 +46,55 @@ export default function SiteHeader() {
       </nav>
 
       <div className="header-actions" id="headerActions">
-        <span className="cart-indicator" title="Giỏ hàng">
-          🛒 <b>{totalCount}</b>
-        </span>
+        {showCart && (
+          <div className="cart-menu" ref={cartRef}>
+            <button type="button" className="cart-indicator" title="Giỏ hàng" onClick={() => setCartOpen((o) => !o)}>
+              🛒 <b>{totalCount}</b>
+            </button>
+            {cartOpen && (
+              <div className="cart-popup">
+                <h4>Giỏ hàng của bạn</h4>
+                {items.length === 0 ? (
+                  <p className="cart-empty">Chưa có sản phẩm nào.</p>
+                ) : (
+                  <>
+                    <ul className="cart-list">
+                      {items.map((i) => (
+                        <li key={i.id}>
+                          <img src={i.image} alt={i.name} onError={onImageError} />
+                          <div>
+                            <Link to={`/products/${i.id}`} onClick={() => setCartOpen(false)}>
+                              {i.name}
+                            </Link>
+                            <span>
+                              {i.quantity} × {formatPrice(i.price)}
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="cart-total">
+                      <span>Tổng ({totalCount} sản phẩm)</span>
+                      <b>{formatPrice(totalPrice)}</b>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        
         {user ? (
           <>
-            <span className="user-greeting">Xin chào, {user.fullname}</span>
-            <button type="button" className="logout-btn" onClick={logout}>
-              Đăng xuất
-            </button>
+            <div className="user-menu">
+              <button type="button" className="user-trigger">
+                Xin chào, {user.fullname} ▾
+              </button>
+              <div className="user-dropdown">
+                {user.role !== "admin" && <Link to="/profile">Cập nhật thông tin</Link>}
+                <button type="button" onClick={logout}>Đăng xuất</button>
+              </div>
+            </div>
           </>
         ) : (
           <>
