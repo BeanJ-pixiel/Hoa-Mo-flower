@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { formatPrice, onImageError } from "../utils/format";
 
+
 // Header dùng chung cho các trang: menu, giỏ hàng (số lượng), tài khoản.
 export default function SiteHeader() {
   const { user, logout } = useAuth();
-  const { items, totalCount, totalPrice } = useCart();
+  const { items, totalCount, totalPrice, removeItem } = useCart();
   const [cartOpen, setCartOpen] = useState(false);
   const cartRef = useRef(null);
-  const showCart = !user || user.role === "customer"; // seller và admin không có giỏ hàng
+  const showCart = !user || user.role === "customer";
+  const navigate = useNavigate();
+
+  function handleCheckout() {
+    setCartOpen(false);
+    navigate(user ? "/checkout" : "/login"); // chưa đăng nhập thì yêu cầu đăng nhập trước
+  }
+
 
   // Bấm ra ngoài hoặc nhấn Esc thì đóng cửa sổ giỏ hàng
   useEffect(() => {
@@ -70,9 +78,25 @@ export default function SiteHeader() {
                               {i.quantity} × {formatPrice(i.price)}
                             </span>
                           </div>
+                          <button
+                            type="button"
+                            className="cart-remove"
+                            title="Xóa khỏi giỏ"
+                            aria-label={`Xóa ${i.name} khỏi giỏ hàng`}
+                            onClick={() => removeItem(i.id)}
+                          >
+                            ×
+                          </button>
                         </li>
                       ))}
                     </ul>
+                    <div className="cart-total">
+                      <span>Tổng ({totalCount} sản phẩm)</span>
+                      <b>{formatPrice(totalPrice)}</b>
+                    </div>
+                    <button type="button" className="primary-btn cart-checkout" onClick={handleCheckout}>
+                      Thanh toán
+                    </button>
                     <div className="cart-total">
                       <span>Tổng ({totalCount} sản phẩm)</span>
                       <b>{formatPrice(totalPrice)}</b>

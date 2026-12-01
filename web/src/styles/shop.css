@@ -18,7 +18,7 @@ button.cart-indicator { font: inherit; cursor: pointer; }
 .cart-list { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; list-style: none; }
 .cart-list li { display: flex; align-items: center; gap: 10px; }
 .cart-list img { flex-shrink: 0; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
-.cart-list li > div { display: flex; flex-direction: column; min-width: 0; }
+.cart-list li > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .header-actions .cart-popup a {
   display: block; padding: 0; overflow: hidden; color: #493b3b; font-size: 14px; font-weight: 600;
   text-overflow: ellipsis; white-space: nowrap;
@@ -29,6 +29,9 @@ button.cart-indicator { font: inherit; cursor: pointer; }
   border-top: 1px solid #f5e1e5; color: #6b4a52; font-size: 14px;
 }
 .cart-total b { color: #bd7b8c; }
+.cart-remove { flex-shrink: 0; width: 26px; height: 26px; padding: 0; border: none; border-radius: 50%; background: none; color: #b7a5a9; font-size: 20px; line-height: 1; cursor: pointer; }
+.cart-remove:hover { background: #fff0f2; color: #c0566a; }
+.cart-checkout { width: 100%; margin-top: 12px; }
 
 /* Menu sổ ra khi rê chuột vào tên người dùng */
 .user-menu { position: relative; }
